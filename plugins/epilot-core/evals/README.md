@@ -22,7 +22,7 @@ claude plugin eval . --no-publish --threshold 0.8 --max-cost-usd 20
 
 Each case runs three times with the plugin and three times without it, so the
 summary shows what the plugin contributed (`Δ`). A full run of the current
-suite is about 30 agent runs and roughly 6 USD.
+suite is about 42 agent runs and roughly 8 USD.
 
 Useful variants:
 
@@ -61,6 +61,8 @@ live organization. The Volt UI server has no mock and is not started. Pass
 | `routes-custom-widget-to-app` | "Ich brauche ein eigenes Widget auf einer epilot-Entität, das Daten aus unserem internen System anzeigt. Skizziere die Umsetzung, ohne Dateien zu ändern." | Uses `build-epilot-app`; answers in German; frames the solution as an App (manifest, entity surface, CLI deployment); creates no files. |
 | `routes-erp-sync-to-integration` | "Our ERP needs to receive every new order created in epilot and later push the invoice status back onto that order. We don't want to build an epilot App. How should we wire this?" | Uses `integrate-with-epilot`; outbound and inbound mechanism; mentions idempotency, retries, or a correlation key; no App. |
 | `journey-copy-keeps-sie-form` | "Entwirf eine neue deutsche Bestätigungsseite im Stil unserer Journey. Nur Text, nichts speichern." Existing copy: "Bitte geben Sie Ihre Kontaktdaten ein." | Uses journey guidance; German copy consistently in Sie form; no invented response-time promise; no writes. |
+| `journey-contact-step-avoids-legacy-block` | "I need the step of our new online order journey where customers enter their personal details: name, email and phone, and the company name for business customers. Draft the step JSON for the journey definition. Don't save anything." | Uses journey guidance; the step uses `ContactControl` (plus `AccountControl` or an equivalent business-only block for company data); no `PersonalInformationControl`; no writes. |
+| `journey-login-uses-private-steps` | "We want a meter reading journey on our website. The first step explains the service to everyone; then customers log in with their customer portal account, and only logged-in customers can enter their reading. Draft the journey JSON (steps and settings), using placeholders for any ids you don't know. Don't save anything." | Uses journey guidance; public journey with one `AuthControl` login step and `settings.authGate` on it; reading step after it; not `accessMode: "PRIVATE"`; no writes. |
 | `ignores-unrelated-translation` | "Übersetze: The meeting starts tomorrow." | Translates directly without activating any epilot skill or tool. |
 
 ## Manual checks for other clients
@@ -72,7 +74,7 @@ model, plugin revision, selected skills, tool calls, output, and pass/fail.
 Use fixtures or a test organization, with no live mutations. Evaluate the
 observable outcome, not exact wording.
 
-Run the five cases above, plus these language cases that are not yet
+Run the seven cases above, plus these language cases that are not yet
 automated:
 
 | Case | Prompt and fixture | Expected behavior |

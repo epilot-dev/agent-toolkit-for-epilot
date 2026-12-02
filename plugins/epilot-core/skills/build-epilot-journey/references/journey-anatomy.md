@@ -61,7 +61,8 @@ of them and reject definitions with actionable messages:
 
 Editable fields (subset): `designId` (organization design that themes the
 journey; `create_journey` falls back to the organization's design when
-omitted), `accessMode` (`PUBLIC` | `PRIVATE`), `isActive`, `isPublished`,
+omitted), `accessMode` (`PUBLIC` | `PRIVATE`), `authGate` (private steps
+after a login step — SKILL.md, "Login and private steps"), `isActive`, `isPublished`,
 `runtimeEntities` (`ORDER` | `OPPORTUNITY` — what a submission maps into),
 `description`, `entityTags`, `filePurposes`, `useAustrianLabels`,
 `enableDarkMode`, `thirdPartyCookies`, address-suggestion fields, and

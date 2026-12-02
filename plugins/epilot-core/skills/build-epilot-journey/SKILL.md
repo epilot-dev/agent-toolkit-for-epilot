@@ -34,11 +34,29 @@ copy right is what makes the journey good. Both are this skill's job.
   one. Read before deciding steps and copy, and use its checklist before
   handing over.
 - [references/journey-blocks.md](references/journey-blocks.md) — the verified
-  block catalog and the copy-from-existing rule for everything beyond it.
+  block catalog, the legacy blocks never to add, and the copy-from-existing
+  rule for everything beyond it.
 - [references/journey-mappings.md](references/journey-mappings.md) — how
   submissions become entities: mapping targets, the executing automation,
   safe mode, and the simulate-first authoring loop. A journey without a
   correct mapping is not done.
+
+## Legacy blocks
+
+Never add these block types to a journey, and never copy them from an
+existing journey, even one the organization uses in production:
+
+- `PersonalInformationControl` (Personal Information) → `ContactControl` for
+  the person, plus `AccountControl` for company details.
+- `EntityLookupControl` (Entity Finder) → an entity datasource listed in a
+  `CardsControl`.
+- `EntityAttributeControl` (Attribute editor) → an entity datasource used as
+  a prefill variable in a regular input block's `options.defaultValue`.
+
+Datasources are not part of the journey document; when you cannot create
+one, ask the user to add it in the Journey Builder. Existing legacy blocks
+stay unless the user asks to replace them. Details and shapes:
+journey-blocks.md, "Legacy blocks".
 
 ## Workflow
 
@@ -50,7 +68,8 @@ copy right is what makes the journey good. Both are this skill's job.
    proven block shapes and organizational conventions:
    - `search_configuration` with `type: journey` lists what exists;
    - `get_journey` on a comparable journey yields real steps,
-     blocks, and settings to adapt;
+     blocks, and settings to adapt — but not its legacy blocks (see Legacy
+     blocks): decide the block type first, then copy options;
    - `get_config_dependencies` / `get_config_impact` show what a journey is
      wired to before you change it.
 3. **Design the flow** with the conventions in journey-design.md: fewest
@@ -60,7 +79,8 @@ copy right is what makes the journey good. Both are this skill's job.
    `isActive: false` by default. Review, refine with `update_journey`, and
    only then set `settings.isActive: true`. Update replaces whole sections
    (steps, logics, rules, settings fields); read with
-   `get_journey`, modify, write back.
+   `get_journey`, modify, write back. If a save result carries `findings`,
+   act on them before going on (see Save findings).
 5. **Map the submission.** Check `get_journey_mapping`: every block whose
    data the organization needs must map onto an entity attribute, and the
    executing automation must exist (create_journey sets both up; block
@@ -79,6 +99,55 @@ copy right is what makes the journey good. Both are this skill's job.
    design checklist. For a live check, open the journey in the epilot 360
    Journey Builder — configuration created via API appears there immediately.
 
+## Login and private steps
+
+A journey that asks customers to log in (service journeys such as a meter
+reading or a move) is a **public** journey with a login step and **private
+steps** after it — not a `PRIVATE` journey:
+
+- Put one Login & Registration block (`AuthControl`, shape in
+  journey-blocks.md) in the login step, with the `portalId` and `origin` of
+  the portal customers log in to.
+- Keep `settings.accessMode: "PUBLIC"` and set
+  `settings.authGate: { "stepId": "<id of the login step>" }`. Every step
+  after the login step then needs a signed-in customer. A step with
+  `"guestVisible": true` stays open to guests.
+- `accessMode: "PRIVATE"` is something else: the whole journey is served
+  only inside a portal or with a user token, and `authGate` is rejected
+  there. Use it only when the user asks for exactly that.
+- The gate follows the block: when you move or remove the Login &
+  Registration block, `create_journey` / `update_journey` re-point or clear
+  `authGate` and say so in the result's `auth_gate` — tell the user. Send
+  `authGate: null` to turn private steps off. The gate needs exactly one
+  `AuthControl` in the journey.
+- Do not switch `accessMode` or turn private steps on or off without the
+  user's explicit confirmation: both change who can open the journey.
+- If customers do not see the expected login options (SSO, customer
+  identifiers), that is an organization or portal setting, not something the
+  journey configures — say so rather than changing the block.
+
+## Save findings
+
+A `create_journey` or `update_journey` result may include `findings`:
+advisory notes about legacy blocks in the saved journey, each naming the
+block (`blockName`, `blockType`, `stepName`), what replaces it
+(`replacedBy`), and a `hint`. The journey is saved either way. When findings
+are present:
+
+- Replace each listed block as its `hint` says, in a follow-up
+  `update_journey`, before you report the journey as done.
+- Where you cannot (a datasource you cannot create), tell the user what is
+  left and why.
+- Tell the user about any listed block you deliberately keep, for example
+  because they asked for it.
+- A finding about a reference to a record that does not exist (for example
+  a block pointing at a missing datasource): remove the reference or ask the
+  user to create the record in the Journey Builder.
+
+Not every version of the epilot MCP reports findings. A result without
+`findings` means there is nothing to act on — not that the journey is free of
+legacy blocks, so the Legacy blocks rule applies regardless.
+
 ## Execution tools
 
 - **epilot MCP (preferred):** `get_journey`, `create_journey`,
@@ -94,4 +163,5 @@ copy right is what makes the journey good. Both are this skill's job.
   updateJourneyV2` offer the raw operations for scripted use. Prefer the MCP
   tools in agent sessions: they validate wiring and never expose tokens.
 - Do not guess block options. Copy them from an existing journey or the
-  catalog, and use `search_docs` for feature-level behavior.
+  catalog (never a legacy block's), and use `search_docs` for feature-level
+  behavior.

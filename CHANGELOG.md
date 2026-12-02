@@ -6,6 +6,22 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `build-epilot-journey`: legacy journey blocks. The skill now names the
+  block types that must not be added to or copied into journeys
+  (`PersonalInformationControl`, `EntityLookupControl`,
+  `EntityAttributeControl`), what to build instead (`ContactControl` plus
+  `AccountControl`; an entity datasource in a `CardsControl` or as a prefill
+  variable), that datasources may have to be added by the user in the Journey
+  Builder, and to leave legacy blocks in existing journeys alone unless asked.
+  The copy-from-existing rule now applies to options only, never to choosing
+  a block type.
+- `AccountControl` in the journey block catalog.
+- `build-epilot-journey`: how to act on `findings` in `create_journey` and
+  `update_journey` results when the epilot MCP reports them.
+- Eval case `journey-contact-step-avoids-legacy-block`.
+
 ### Changed
 
 - Merged `epilot-interface-designer` into `build-epilot-app`. Interface

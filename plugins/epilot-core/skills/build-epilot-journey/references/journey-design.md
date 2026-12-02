@@ -84,6 +84,9 @@ Before declaring a journey done, verify:
    actions; the payment-obligation wording is used where legally required.
 6. `settings.runtimeEntities` matches what submissions should create; the
    journey stays `isActive: false` until reviewed.
-7. Check impact before changing shared configuration: `get_config_impact`
+7. No legacy block was added (`PersonalInformationControl`,
+   `EntityLookupControl`, `EntityAttributeControl` — journey-blocks.md),
+   and every save `findings` entry is fixed or explained to the user.
+8. Check impact before changing shared configuration: `get_config_impact`
    on the journey, and on any email template, product, or automation you
    touched along the way.

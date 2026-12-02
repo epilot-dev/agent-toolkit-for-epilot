@@ -114,6 +114,33 @@ customer it is first (for example a single-choice block) and show the Account
 block only for business customers with a journey logic; copy the logic shape
 from an existing journey (journey-anatomy.md, "Logics, rules, context").
 
+## AuthControl
+
+The Login & Registration block: customers sign in to (or register for) a
+customer portal inside the journey. A journey has at most one, and with
+`settings.authGate` it makes the steps after its step private (SKILL.md,
+"Login and private steps"):
+
+```json
+{
+  "type": "AuthControl",
+  "scope": "#/properties/Anmeldung",
+  "id": "<new UUID>",
+  "options": {
+    "portalId": "<portal id>",
+    "origin": "END_CUSTOMER_PORTAL",
+    "loginMethods": ["sso", "identifiers"]
+  }
+}
+```
+
+The step's `schema.properties` needs `"Anmeldung": { "type": "object" }`.
+`portalId` and `origin` identify the portal customers log in to: take them
+from that portal's configuration, from an existing journey's Login &
+Registration block, or ask the user — never invent them. Which login methods
+customers actually see depends on that portal's and the organization's
+setup, not on the journey alone.
+
 ## ActionBarControl
 
 The step's navigation. One per step, with `hideNextButton: true` on the step

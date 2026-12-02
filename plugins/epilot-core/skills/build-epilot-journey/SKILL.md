@@ -99,6 +99,33 @@ journey-blocks.md, "Legacy blocks".
    design checklist. For a live check, open the journey in the epilot 360
    Journey Builder — configuration created via API appears there immediately.
 
+## Login and private steps
+
+A journey that asks customers to log in (service journeys such as a meter
+reading or a move) is a **public** journey with a login step and **private
+steps** after it — not a `PRIVATE` journey:
+
+- Put one Login & Registration block (`AuthControl`, shape in
+  journey-blocks.md) in the login step, with the `portalId` and `origin` of
+  the portal customers log in to.
+- Keep `settings.accessMode: "PUBLIC"` and set
+  `settings.authGate: { "stepId": "<id of the login step>" }`. Every step
+  after the login step then needs a signed-in customer. A step with
+  `"guestVisible": true` stays open to guests.
+- `accessMode: "PRIVATE"` is something else: the whole journey is served
+  only inside a portal or with a user token, and `authGate` is rejected
+  there. Use it only when the user asks for exactly that.
+- The gate follows the block: when you move or remove the Login &
+  Registration block, `create_journey` / `update_journey` re-point or clear
+  `authGate` and say so in the result's `auth_gate` — tell the user. Send
+  `authGate: null` to turn private steps off. The gate needs exactly one
+  `AuthControl` in the journey.
+- Do not switch `accessMode` or turn private steps on or off without the
+  user's explicit confirmation: both change who can open the journey.
+- If customers do not see the expected login options (SSO, customer
+  identifiers), that is an organization or portal setting, not something the
+  journey configures — say so rather than changing the block.
+
 ## Save findings
 
 A `create_journey` or `update_journey` result may include `findings`:
@@ -113,9 +140,9 @@ are present:
   left and why.
 - Tell the user about any listed block you deliberately keep, for example
   because they asked for it.
-- Findings about references to records that do not exist (such as
-  `DATASOURCE_NOT_FOUND`): remove the reference or ask the user to create
-  the record in the Journey Builder.
+- A finding about a reference to a record that does not exist (for example
+  a block pointing at a missing datasource): remove the reference or ask the
+  user to create the record in the Journey Builder.
 
 Not every version of the epilot MCP reports findings. A result without
 `findings` means there is nothing to act on — not that the journey is free of
